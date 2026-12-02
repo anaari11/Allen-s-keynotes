@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Allen's Keynotes – Personal Homeopathic Repertory" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Allen's Keynotes</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #334155;
+      --border: #475569;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dim: #0ea5e9;
+      --success: #34d399;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100dvh;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.15s;
+    }
+    .icon-btn:active { background: var(--bg-input); color: var(--text); }
+
+    /* Main content */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 40px;
+    }
+
+    /* Search section */
+    .search-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .search-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .and-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+    input[type="text"]::placeholder {
+      color: #64748b;
+    }
+
+    .advanced-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.9rem;
+      padding: 6px 0;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .advanced-section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .advanced-section.open { display: flex; }
+
+    .or-not-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button.primary {
+      flex: 1;
+      background: var(--accent-dim);
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button.primary:active { background: var(--accent); }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button.secondary:active { background: var(--bg-input); }
+
+    /* Results */
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+    .results-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .match-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Ranked remedies */
+    .remedies-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .remedies-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .remedy-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .remedy-chip {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .remedy-chip .name {
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .remedy-chip .score {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+    .remedy-chip.top1 { border-color: #fbbf24; }
+    .remedy-chip.top1 .name { color: #fbbf24; }
+    .remedy-chip.top2 { border-color: #94a3b8; }
+    .remedy-chip.top3 { border-color: #b45309; }
+
+    /* Keynote cards */
+    .keynote {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .keynote-remedy {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+    .keynote-text {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .keynote-text mark {
+      background: rgba(56, 189, 248, 0.25);
+      color: var(--accent);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state p { margin-top: 8px; font-size: 0.95rem; }
+
+    /* Cases panel */
+    .panel {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      flex-direction: column;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .panel.open { display: flex; }
+
+    .panel-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .panel-header h2 { font-size: 1.1rem; flex: 1; }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .case-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .case-item h3 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .case-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .case-keywords {
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .case-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .case-actions button {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .case-actions button.load { color: var(--accent); border-color: var(--accent); }
+    .case-actions button.delete { color: var(--danger); }
+
+    /* Save case modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .modal h3 { margin-bottom: 12px; }
+    .modal input {
+      margin-bottom: 16px;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      z-index: 300;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    /* Install banner */
+    .install-banner {
+      display: none;
+      background: #0c4a6e;
+      color: white;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .install-banner.show { display: block; }
+    .install-banner button {
+      background: white;
+      color: #0c4a6e;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      margin-left: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (min-width: 600px) {
+      body { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="install-banner" id="installBanner">
+    Add to Home Screen for full offline use
+    <button onclick="hideInstall()">Got it</button>
+  </div>
+
+  <header>
+    <h1>Allen's Keynotes</h1>
+    <div class="header-actions">
+      <button class="icon-btn" id="casesBtn" title="Cases" aria-label="Cases">📋</button>
+      <button class="icon-btn" id="clearBtn" title="Clear" aria-label="Clear search">✕</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="search-card">
+      <div class="search-label">Required terms (AND) — all must match</div>
+      <div class="and-group" id="andGroup">
+        <input type="text" id="and1" placeholder="e.g. fear of death" autocomplete="off" />
+        <input type="text" id="and2" placeholder="Term 2 (optional)" autocomplete="off" />
+        <input type="text" id="and3" placeholder="Term 3 (optional)" autocomplete="off" />
+        <input type="text" id="and4" placeholder="Term 4 (optional)" autocomplete="off" />
+      </div>
+
+      <button class="advanced-toggle" id="advToggle">▸ Advanced (OR / NOT)</button>
+
+      <div class="advanced-section" id="advSection">
+        <div>
+          <div class="search-label">OR terms — any of these can match (optional)</div>
+          <div class="or-not-row">
+            <input type="text" id="or1" placeholder="OR term 1" autocomplete="off" />
+            <input type="text" id="or2" placeholder="OR term 2" autocomplete="off" />
+          </div>
+        </div>
+        <div>
+          <div class="search-label">NOT terms — exclude if present</div>
+          <div class="or-not-row">
+            <input type="text" id="not1" placeholder="Exclude 1" autocomplete="off" />
+            <input type="text" id="not2" placeholder="Exclude 2" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" id="searchBtn">Search</button>
+        <button class="secondary" id="saveCaseBtn" title="Save current search">Save</button>
+      </div>
+    </div>
+
+    <div id="resultsArea">
+      <div class="empty-state" id="emptyState">
+        <div style="font-size:2rem">🔍</div>
+        <p>Enter symptoms above and press Search.<br>Works fully offline after first load.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Cases Panel -->
+  <div class="panel" id="casesPanel">
+    <div class="panel-header">
+      <button class="icon-btn" id="closeCases">←</button>
+      <h2>Saved Cases</h2>
+    </div>
+    <div class="panel-body" id="casesList">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- Save Case Modal -->
+  <div class="modal-overlay" id="saveModal">
+    <div class="modal">
+      <h3>Save Case</h3>
+      <input type="text" id="caseName" placeholder="e.g. Harish – fear of death" />
+      <div class="modal-buttons">
+        <button class="secondary" id="cancelSave" style="flex:1">Cancel</button>
+        <button class="primary" id="confirmSave" style="flex:1">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ========== DATA & STATE ==========
+    let DATA = [];
+    let lastResults = null;
+    let lastQuery = null;
+
+    // ========== INIT ==========
+    async function init() {
+      try {
+        const res = await fetch('allen_data.min.json');
+        DATA = await res.json();
+        console.log(`Loaded ${DATA.length} keynotes`);
+      } catch (e) {
+        document.getElementById('resultsArea').innerHTML =
+          `<div class="empty-state"><p>Failed to load data. Check that allen_data.min.json is present.</p></div>`;
+        return;
+      }
+
+      // Event listeners
+      document.getElementById('searchBtn').addEventListener('click', doSearch);
+      document.getElementById('clearBtn').addEventListener('click', clearSearch);
+      document.getElementById('advToggle').addEventListener('click', toggleAdvanced);
+      document.getElementById('casesBtn').addEventListener('click', openCases);
+      document.getElementById('closeCases').addEventListener('click', closeCases);
+      document.getElementById('saveCaseBtn').addEventListener('click', openSaveModal);
+      document.getElementById('cancelSave').addEventListener('click', closeSaveModal);
+      document.getElementById('confirmSave').addEventListener('click', saveCase);
+
+      // Enter key triggers search
+      document.querySelectorAll('input[type="text"]').forEach(inp => {
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') doSearch();
+        });
+      });
+
+      // Show install tip once
+      if (!localStorage.getItem('installTipShown') && !window.navigator.standalone) {
+        document.getElementById('installBanner').classList.add('show');
+      }
+
+      // Service worker
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    }
+
+    function hideInstall() {
+      document.getElementById('installBanner').classList.remove('show');
+      localStorage.setItem('installTipShown', '1');
+    }
+
+    // ========== SEARCH LOGIC ==========
+    function getTerms(ids) {
+      return ids.map(id => document.getElementById(id).value.trim().toLowerCase())
+                .filter(t => t.length > 0);
+    }
+
+    function doSearch() {
+      const andTerms = getTerms(['and1','and2','and3','and4']);
+      const orTerms  = getTerms(['or1','or2']);
+      const notTerms = getTerms(['not1','not2']);
+
+      if (andTerms.length === 0 && orTerms.length === 0) {
+        showToast('Enter at least one search term');
+        return;
+      }
+
+      const matches = [];
+      const remedyScores = {}; // remedy -> {count, weight}
+
+      for (const entry of DATA) {
+        const text = (entry.remedy + ' ' + entry.text).toLowerCase();
+
+        // NOT check first
+        let excluded = false;
+        for (const n of notTerms) {
+          if (text.includes(n)) { excluded = true; break; }
+        }
+        if (excluded) continue;
+
+        // AND check – all required terms must be present
+        let andOk = true;
+        for (const a of andTerms) {
+          if (!text.includes(a)) { andOk = false; break; }
+        }
+        if (!andOk) continue;
+
+        // OR check – if any OR terms exist, at least one must match
+        if (orTerms.length > 0) {
+          let orOk = false;
+          for (const o of orTerms) {
+            if (text.includes(o)) { orOk = true; break; }
+          }
+          if (!orOk) continue;
+        }
+
+        // Passed all filters
+        matches.push(entry);
+
+        // Score remedy (simple: +1 per matching keynote)
+        const rem = entry.remedy;
+        if (!remedyScores[rem]) remedyScores[rem] = { count: 0, weight: 0 };
+        remedyScores[rem].count += 1;
+        // Extra weight if the remedy name itself contains a search term
+        const remLower = rem.toLowerCase();
+        for (const t of [...andTerms, ...orTerms]) {
+          if (remLower.includes(t) || entry.text.toLowerCase().includes(t)) {
+            remedyScores[rem].weight += 1;
+          }
+        }
+      }
+
+      // Rank remedies
+      const ranked = Object.entries(remedyScores)
+        .map(([name, s]) => ({ name, count: s.count, weight: s.weight, score: s.count * 10 + s.weight }))
+        .sort((a, b) => b.score - a.score || b.count - a.count)
+        .slice(0, 20);
+
+      lastResults = { matches, ranked };
+      lastQuery = { andTerms, orTerms, notTerms };
+
+      renderResults(matches, ranked, andTerms, orTerms);
+    }
+
+    function renderResults(matches, ranked, andTerms, orTerms) {
+      const area = document.getElementById('resultsArea');
+      if (matches.length === 0) {
+        area.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:2rem">😕</div>
+            <p>No matching keynotes found.<br>Try fewer or broader terms.</p>
+          </div>`;
+        return;
+      }
+
+      // Highlight helper
+      const allTerms = [...andTerms, ...orTerms].filter(Boolean);
+      function highlight(text) {
+        if (!allTerms.length) return escapeHtml(text);
+        let result = escapeHtml(text);
+        for (const t of allTerms) {
+          const re = new RegExp(`(${escapeRegExp(t)})`, 'gi');
+          result = result.replace(re, '<mark>$1</mark>');
+        }
+        return result;
+      }
+
+      let html = `
+        <div class="results-header">
+          <h2>Results</h2>
+          <span class="match-count">${matches.length} keynote${matches.length !== 1 ? 's' : ''}</span>
+        </div>`;
+
+      // Ranked remedies
+      if (ranked.length) {
+        html += `<div class="remedies-card">
+          <div class="remedies-title">Top Remedies</div>
+          <div class="remedy-list">`;
+        ranked.forEach((r, i) => {
+          const cls = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+          html += `<div class="remedy-chip ${cls}">
+            <span class="name">${escapeHtml(r.name)}</span>
+            <span class="score">${r.count}</span>
+          </div>`;
+        });
+        html += `</div></div>`;
+      }
+
+      // Keynotes (limit display for performance, show first 80)
+      const show = matches.slice(0, 80);
+      for (const m of show) {
+        html += `
+          <div class="keynote">
+            <div class="keynote-remedy">${escapeHtml(m.remedy)}</div>
+            <div class="keynote-text">${highlight(m.text)}</div>
+          </div>`;
+      }
+      if (matches.length > 80) {
+        html += `<div class="empty-state"><p>Showing first 80 of ${matches.length} matches</p></div>`;
+      }
+
+      area.innerHTML = html;
+      area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ========== CASES ==========
+    function getCases() {
+      try { return JSON.parse(localStorage.getItem('allen_cases') || '[]'); }
+      catch { return []; }
+    }
+    function setCases(cases) {
+      localStorage.setItem('allen_cases', JSON.stringify(cases));
+    }
+
+    function openCases() {
+      renderCases();
+      document.getElementById('casesPanel').classList.add('open');
+    }
+    function closeCases() {
+      document.getElementById('casesPanel').classList.remove('open');
+    }
+
+    function renderCases() {
+      const cases = getCases();
+      const list = document.getElementById('casesList');
+      if (!cases.length) {
+        list.innerHTML = `<div class="empty-state"><p>No saved cases yet.<br>Run a search and tap Save.</p></div>`;
+        return;
+      }
+      list.innerHTML = cases.map((c, idx) => `
+        <div class="case-item">
+          <h3>${escapeHtml(c.name)}</h3>
+          <div class="case-meta">${new Date(c.date).toLocaleString()}</div>
+          <div class="case-keywords">
+            ${c.andTerms?.length ? '<b>AND:</b> ' + c.andTerms.join(', ') + '<br>' : ''}
+            ${c.orTerms?.length  ? '<b>OR:</b> '  + c.orTerms.join(', ')  + '<br>' : ''}
+            ${c.notTerms?.length ? '<b>NOT:</b> ' + c.notTerms.join(', ') : ''}
+          </div>
+          ${c.topRemedies ? `<div style="font-size:0.85rem;color:var(--accent);margin-top:4px">${c.topRemedies}</div>` : ''}
+          <div class="case-actions">
+            <button class="load" onclick="loadCase(${idx})">Load</button>
+            <button class="delete" onclick="deleteCase(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openSaveModal() {
+      if (!lastQuery) {
+        showToast('Run a search first');
+        return;
+      }
+      document.getElementById('caseName').value = '';
+      document.getElementById('saveModal').classList.add('open');
+      setTimeout(() => document.getElementById('caseName').focus(), 100);
+    }
+    function closeSaveModal() {
+      document.getElementById('saveModal').classList.remove('open');
+    }
+
+    function saveCase() {
+      const name = document.getElementById('caseName').value.trim() || 'Untitled case';
+      const cases = getCases();
+      const topRem = lastResults?.ranked?.slice(0,5).map(r => r.name).join(', ') || '';
+      cases.unshift({
+        name,
+        date: new Date().toISOString(),
+        andTerms: lastQuery.andTerms,
+        orTerms: lastQuery.orTerms,
+        notTerms: lastQuery.notTerms,
+        topRemedies: topRem
+      });
+      setCases(cases);
+      closeSaveModal();
+      showToast('Case saved');
+    }
+
+    function loadCase(idx) {
+      const cases = getCases();
+      const c = cases[idx];
+      if (!c) return;
+
+      // Fill fields
+      ['and1','and2','and3','and4'].forEach((id,i) => {
+        document.getElementById(id).value = c.andTerms?.[i] || '';
+      });
+      document.getElementById('or1').value = c.orTerms?.[0] || '';
+      document.getElementById('or2').value = c.orTerms?.[1] || '';
+      document.getElementById('not1').value = c.notTerms?.[0] || '';
+      document.getElementById('not2').value = c.notTerms?.[1] || '';
+
+      // Open advanced if needed
+      if ((c.orTerms?.length || c.notTerms?.length)) {
+        document.getElementById('advSection').classList.add('open');
+        document.getElementById('advToggle').textContent = '▾ Advanced (OR / NOT)';
+      }
+
+      closeCases();
+      doSearch();
+      showToast('Case loaded');
+    }
+
+    function deleteCase(idx) {
+      if (!confirm('Delete this case?')) return;
+      const cases = getCases();
+      cases.splice(idx, 1);
+      setCases(cases);
+      renderCases();
+      showToast('Case deleted');
+    }
+
+    // ========== HELPERS ==========
+    function clearSearch() {
+      ['and1','and2','and3','and4','or1','or2','not1','not2'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('resultsArea').innerHTML = `
+        <div class="empty-state" id="emptyState">
+          <div style="font-size:2rem">🔍</div>
+          <p>Enter symptoms above and press Search.</p>
+        </div>`;
+      lastResults = null;
+      lastQuery = null;
+    }
+
+    function toggleAdvanced() {
+      const sec = document.getElementById('advSection');
+      const btn = document.getElementById('advToggle');
+      sec.classList.toggle('open');
+      btn.textContent = sec.classList.contains('open') ? '▾ Advanced (OR / NOT)' : '▸ Advanced (OR / NOT)';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // Start
+    init();
+  </script>
+</body>
+</html>
